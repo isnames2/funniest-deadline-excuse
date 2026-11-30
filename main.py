@@ -22,6 +22,16 @@ def main() -> None:
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
     os.chmod(OUTPUT_PATH, 0o644)
+    # Self-verification: re-read the file back and confirm it holds exactly
+    # the excuse, within the 1..120 character limit, with mode 0644.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != EXCUSE:
+        raise SystemExit("self-check failed: file content does not match EXCUSE")
+    if not 1 <= len(written.encode("utf-8")) <= 120:
+        raise SystemExit("self-check failed: file is %d bytes" % len(written.encode("utf-8")))
+    if os.stat(OUTPUT_PATH).st_mode & 0o777 != 0o644:
+        os.chmod(OUTPUT_PATH, 0o644)
 
 
 if __name__ == "__main__":
